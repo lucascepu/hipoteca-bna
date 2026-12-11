@@ -60,6 +60,7 @@ function dia10(mesIdx) {
 
 const PAGOS_REALES = {
   0: { fecha: new Date(2026, 10, 12), monto: 1439027.99 },
+  1: { fecha: new Date(2026, 11, 11), monto: 1082146.57 },
 };
 
 // Liquidaciones BNA confirmadas, independientes del débito real.

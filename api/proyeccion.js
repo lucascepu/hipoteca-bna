@@ -8,7 +8,7 @@ if(req.method!=='GET'){res.setHeader('Allow','GET');return res.status(405).json(
 try{
 const now=new Date(), today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
 const rows=buildSchedule(published.inf/100,published.uva);
-const installments=rows.map(r=>({number:r.mes,period:date(r.d10).slice(0,7),dueDate:date(r.debito),uva:round(r.cuotaARS/r.uvaReal),amountArs:round(r.cuotaARS),status:r.pagoReal?'paid':date(r.debito)<today?'overdue_pending':'projected',paidAmountArs:r.pagoReal?PAGOS_REALES[r.idx].monto:null,paidDate:r.pagoReal?date(PAGOS_REALES[r.idx].fecha):null,confirmedAmountArs:LIQUIDACIONES[r.idx]?.monto??null,amountSource:r.pagoReal?'BNA_payment':r.liquidada?'BNA_statement':'inflation_projection'}));
+const installments=rows.map(r=>({number:r.mes,period:date(r.d10).slice(0,7),dueDate:LIQUIDACIONES[r.idx]?.fecha??date(r.debito),uva:round(r.cuotaARS/r.uvaReal),amountArs:round(r.cuotaARS),status:r.pagoReal?'paid':date(r.debito)<today?'overdue_pending':'projected',paidAmountArs:r.pagoReal?PAGOS_REALES[r.idx].monto:null,paidDate:r.pagoReal?date(PAGOS_REALES[r.idx].fecha):null,confirmedAmountArs:LIQUIDACIONES[r.idx]?.monto??null,amountSource:r.pagoReal?'BNA_payment':r.liquidada?'BNA_statement':'inflation_projection'}));
 if(installments.length!==MESES||new Set(installments.map(x=>x.period)).size!==MESES||installments.some(x=>!Number.isFinite(x.amountArs)||x.amountArs<=0||!Number.isFinite(x.uva)||x.uva<=0))throw Error('invalid schedule');
 const paid=installments.filter(x=>x.status==='paid').length;
 const raw=req.query?.limit;
